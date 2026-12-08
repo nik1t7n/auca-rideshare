@@ -1,0 +1,17 @@
+[project]
+name = "auca-rideshare"
+version = "1.0.0"
+description = "Campus carpooling and seat reservations for AUCA, built on PostgreSQL"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.6",
+    "psycopg[binary,pool]>=3.3.9",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[tool.uv]
+package = false

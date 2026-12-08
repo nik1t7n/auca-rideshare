@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Driver applications</h1>
+<table>
+  <tr><th>Applicant</th><th>Licence</th><th>Car</th><th></th></tr>
+  {% for d in pending %}
+  <tr>
+    <td>{{ d.full_name }}<br><small class="muted">{{ d.email }} · {{ d.affiliation }}</small></td>
+    <td>{{ d.license_number }}<br><small class="muted">valid until {{ d.license_expires }}</small></td>
+    <td>{{ d.cars or '–' }}</td>
+    <td><form method="post" action="/admin/drivers/{{ d.user_id }}/verify"><button class="btn small">Verify</button></form></td>
+  </tr>
+  {% else %}<tr><td colspan="4" class="empty">No pending applications.</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -16,7 +16,7 @@ set -a; source .env; set +a
 
 psql -q postgres -c "DROP DATABASE IF EXISTS ${DB_NAME} WITH (FORCE)"
 psql -q postgres -c "CREATE DATABASE ${DB_NAME}"
-psql -q "${DB_NAME}" -c "ALTER DATABASE ${DB_NAME} SET timezone = 'Asia/Bishkek'"
+psql -q "${DB_NAME}" -c "ALTER DATABASE ${DB_NAME} SET timezone = 'Asia/Bishkek'" -c "ALTER DATABASE ${DB_NAME} SET search_path = rideshare, public"
 
 run() { psql -q -X -v ON_ERROR_STOP=1 -v db_name="${DB_NAME}" -v app_password="${APP_DB_PASSWORD}" -d "${DB_NAME}" -f "$1"; }
 run db/01_schema.sql

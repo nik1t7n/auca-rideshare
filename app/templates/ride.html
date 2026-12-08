@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="crumb" href="/">← All rides</a>
+<section class="card ride-head">
+  <div>
+    <h1>{{ ride.origin }} → {{ ride.destination }}</h1>
+    <p class="muted">{{ ride.depart_at.strftime('%A %d %B, %H:%M') }} – {{ ride.arrive_at.strftime('%H:%M') }}</p>
+  </div>
+  <span class="badge {{ ride.status }}">{{ ride.status }}</span>
+</section>
+<div class="grid3">
+  <div class="stat"><b>{{ ride.price_som|int }}</b><span>som per seat</span></div>
+  <div class="stat"><b>{{ ride.seats_left }} / {{ ride.seats_offered }}</b><span>seats left</span></div>
+  <div class="stat"><b>{{ ride.avg_rating or '–' }}</b><span>{{ ride.driver_name }} · {{ ride.trips_completed }} trips</span></div>
+</div>
+<p class="muted">{{ ride.car }}, {{ ride.color }}, {{ ride.plate }}{% if ride.notes %} · {{ ride.notes }}{% endif %}</p>
+
+{% if passengers is not none %}
+  <h2>Passengers</h2>
+  <table>
+    <tr><th>Passenger</th><th>Seats</th><th>Status</th><th>Payment</th></tr>
+    {% for p in passengers %}
+    <tr>
+      <td>{{ p.full_name }}<br><small class="muted">{{ p.phone or p.email }}{% if p.pickup_note %} · {{ p.pickup_note }}{% endif %}</small></td>
+      <td>{{ p.seats }}</td>
+      <td><span class="badge {{ p.status }}">{{ p.status }}</span>{% if p.rating %} ★{{ p.rating }}{% endif %}</td>
+      <td>
+        {% if p.amount_som %}{{ p.amount_som|int }} som, {{ p.paid_by }}
+        {% elif p.status == 'completed' %}
+          <form method="post" action="/bookings/{{ p.booking_id }}/pay" class="inline">
+            <input type="hidden" name="ride_id" value="{{ ride.ride_id }}">
+            <select name="method"><option>cash</option><option>card</option><option>mobile</option></select>
+            <button class="btn small">Paid</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="empty">No bookings yet.</td></tr>{% endfor %}
+  </table>
+  {% if ride.status == 'scheduled' %}
+  <div class="actions">
+    <form method="post" action="/rides/{{ ride.ride_id }}/status"><input type="hidden" name="status" value="completed"><button class="btn">Mark trip completed</button></form>
+    <form method="post" action="/rides/{{ ride.ride_id }}/status"><input type="hidden" name="status" value="cancelled"><button class="btn danger">Cancel ride</button></form>
+  </div>
+  {% endif %}
+{% elif not user %}
+  <p><a class="btn" href="/login">Log in to book</a></p>
+{% elif mine %}
+  <div class="flash ok">You have {{ mine.seats }} seat(s) on this ride ({{ mine.status }}). <a href="/me">My trips</a></div>
+{% elif ride.status == 'scheduled' %}
+  <form class="card form" method="post" action="/rides/{{ ride.ride_id }}/book">
+    <h2>Book</h2>
+    <label>Seats <select name="seats">{% for n in range(1, 5) %}<option>{{ n }}</option>{% endfor %}</select></label>
+    <label>Pickup note <input name="note" maxlength="200" placeholder="e.g. at the bus stop"></label>
+    <button class="btn">Book seat</button>
+  </form>
+{% endif %}
+{% endblock %}

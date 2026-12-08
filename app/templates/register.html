@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card form narrow" method="post" action="/register">
+  <h1>Create account</h1>
+  <label>AUCA e-mail <input type="email" name="email" required value="{{ form.email or '' }}" placeholder="surname_n@auca.kg"></label>
+  <label>Full name <input name="full_name" required value="{{ form.full_name or '' }}"></label>
+  <label>Phone <input name="phone" value="{{ form.phone or '' }}" placeholder="+996700123456"></label>
+  <label>I am <select name="affiliation"><option value="student">a student</option><option value="staff" {% if form.affiliation == 'staff' %}selected{% endif %}>staff</option></select></label>
+  <label>Password <input type="password" name="password" required minlength="8"></label>
+  <button class="btn">Sign up</button>
+</form>
+{% endblock %}

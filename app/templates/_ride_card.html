@@ -1,0 +1,12 @@
+<a class="ride" href="/rides/{{ r.ride_id }}">
+  <div class="when">
+    <b>{{ r.depart_at.strftime('%H:%M') }}</b>
+    <span>{{ r.depart_at.strftime('%a %d %b') }}</span>
+  </div>
+  <div class="route">
+    <b>{{ r.origin }} → {{ r.destination }}</b>
+    <span>{{ r.driver_name }} · {{ r.car }}{% if r.avg_rating %} · ★ {{ r.avg_rating }}{% endif %}</span>
+  </div>
+  <div class="seats {% if r.seats_left == 0 %}full{% endif %}">{% if r.seats_left == 0 %}full{% else %}{{ r.seats_left }} left{% endif %}</div>
+  <div class="price">{{ r.price_som|int }} <small>som</small></div>
+</a>

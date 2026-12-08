@@ -27,3 +27,6 @@ CREATE INDEX payments_paid_at_idx ON payments (paid_at);
 
 -- Place autocomplete with ILIKE '%text%'.
 CREATE INDEX locations_name_trgm_idx ON locations USING gin (name gin_trgm_ops);
+
+-- Driver rating and trip count on every ride card.
+CREATE INDEX rides_driver_status_idx ON rides (driver_id, status);

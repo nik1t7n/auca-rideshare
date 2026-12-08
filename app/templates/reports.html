@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reports</h1>
+<nav class="toc">{% for r in reports %}<a href="#{{ r.key }}">{{ r.title }}</a>{% endfor %}</nav>
+{% for r in reports %}
+<section class="report" id="{{ r.key }}">
+  <header><h2>{{ r.title }}</h2><span class="tag">{{ r.skills }}</span><a class="csv" href="/reports/{{ r.key }}.csv">CSV</a></header>
+  <div class="scroll"><table>
+    <tr>{% for c in r.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+    {% for row in r.rows %}<tr>{% for c in r.columns %}<td>{{ row[c] if row[c] is not none else '–' }}</td>{% endfor %}</tr>{% endfor %}
+  </table></div>
+  <details><summary>SQL</summary><pre>{{ r.sql.strip() }}</pre></details>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card form narrow" method="post" action="/login">
+  <h1>Log in</h1>
+  <label>AUCA e-mail <input type="email" name="email" required autofocus></label>
+  <label>Password <input type="password" name="password" required></label>
+  <button class="btn">Log in</button>
+  <p class="muted">New here? <a href="/register">Create an account</a></p>
+</form>
+{% endblock %}

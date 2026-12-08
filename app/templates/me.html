@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My trips</h1>
+{% if rides %}
+<h2>Rides I drive</h2>
+<div class="list">
+  {% for r in rides %}
+  <a class="ride" href="/rides/{{ r.ride_id }}">
+    <div class="when"><b>{{ r.depart_at.strftime('%H:%M') }}</b><span>{{ r.depart_at.strftime('%a %d %b') }}</span></div>
+    <div class="route"><b>{{ r.origin }} → {{ r.destination }}</b><span>{{ r.seats_booked }}/{{ r.seats_offered }} booked{% if r.collected_som %} · {{ r.collected_som|int }} som collected{% endif %}</span></div>
+    <div><span class="badge {{ r.status }}">{{ r.status }}</span></div>
+    <div class="price">{{ r.price_som|int }} <small>som</small></div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+<h2>Rides I booked</h2>
+<table>
+  <tr><th>Trip</th><th>Status history</th><th></th></tr>
+  {% for b in bookings %}
+  <tr>
+    <td><a href="/rides/{{ b.ride_id }}"><b>{{ b.origin }} → {{ b.destination }}</b></a><br>
+      <small class="muted">{{ b.depart_at.strftime('%d %b %H:%M') }} · {{ b.driver_name }} · {{ b.seats }} seat(s) · {{ b.total_som|int }} som</small></td>
+    <td><span class="badge {{ b.status }}">{{ b.status }}</span><br><small class="muted">{{ b.history }}</small></td>
+    <td>
+      {% if b.status == 'confirmed' %}
+        <form method="post" action="/bookings/{{ b.booking_id }}/cancel" class="inline"><button class="btn small danger">Cancel</button></form>
+      {% elif b.status == 'completed' and not b.rating %}
+        <form method="post" action="/bookings/{{ b.booking_id }}/review" class="inline">
+          <select name="rating">{% for n in [5,4,3,2,1] %}<option>{{ n }}</option>{% endfor %}</select>
+          <input name="comment" maxlength="500" placeholder="Comment">
+          <button class="btn small">Rate</button>
+        </form>
+      {% elif b.rating %}★ {{ b.rating }}{% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="3" class="empty">No bookings yet. <a href="/">Find a ride</a></td></tr>{% endfor %}
+</table>
+{% endblock %}

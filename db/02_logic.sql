@@ -205,27 +205,28 @@ BEFORE INSERT ON reviews
 FOR EACH ROW EXECUTE FUNCTION completed_booking_only('review');
 
 -- ================================================================ views
--- Seats left on each ride (a view, so the number is never stored and never stale).
+-- Seats left on each ride. Computed per ride with LATERAL, so a filter on rides
+-- (search by place and day) is applied first and only matching rides are counted.
 CREATE VIEW ride_availability AS
 SELECT r.ride_id,
        r.seats_offered,
-       coalesce(sum(b.seats) FILTER (WHERE b.status = 'confirmed'), 0)::integer AS seats_booked,
-       r.seats_offered - coalesce(sum(b.seats) FILTER (WHERE b.status = 'confirmed'), 0)::integer AS seats_left
+       x.seats_booked,
+       r.seats_offered - x.seats_booked AS seats_left
 FROM rides r
-LEFT JOIN bookings b ON b.ride_id = r.ride_id
-GROUP BY r.ride_id;
+CROSS JOIN LATERAL (
+    SELECT coalesce(sum(b.seats), 0)::integer AS seats_booked
+    FROM bookings b
+    WHERE b.ride_id = r.ride_id AND b.status = 'confirmed'
+) x;
 
--- Average rating and trip count per driver.
+-- Average rating and completed trips per driver (used by reports and ride cards).
 CREATE VIEW driver_stats AS
 SELECT d.user_id AS driver_id,
-       count(DISTINCT r.ride_id) FILTER (WHERE r.status = 'completed') AS trips_completed,
-       round(avg(rv.rating), 2) AS avg_rating,
-       count(rv.review_id) AS reviews
-FROM drivers d
-LEFT JOIN rides r    ON r.driver_id = d.user_id
-LEFT JOIN bookings b ON b.ride_id = r.ride_id
-LEFT JOIN reviews rv ON rv.booking_id = b.booking_id
-GROUP BY d.user_id;
+       (SELECT count(*) FROM rides r WHERE r.driver_id = d.user_id AND r.status = 'completed') AS trips_completed,
+       (SELECT round(avg(rv.rating), 2)
+        FROM reviews rv JOIN bookings b ON b.booking_id = rv.booking_id JOIN rides r ON r.ride_id = b.ride_id
+        WHERE r.driver_id = d.user_id) AS avg_rating
+FROM drivers d;
 
 -- Everything the ride list needs in one row.
 CREATE VIEW ride_cards AS

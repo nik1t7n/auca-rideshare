@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>SQL injection lab</h1>
+<form class="card form" method="get" action="/security-lab">
+  <div class="levels">
+    {% for n, label in [(1, 'Vulnerable code + owner connection'), (2, 'Vulnerable code + least-privilege role'), (3, 'Parameterised query (the real app)')] %}
+    <label class="level l{{ n }}"><input type="radio" name="level" value="{{ n }}" {% if level == n %}checked{% endif %}> <b>Level {{ n }}</b> {{ label }}</label>
+    {% endfor %}
+  </div>
+  <label>Search text <input name="q" value="{{ q }}" class="mono"></label>
+  <div class="payloads">{% for name, p in payloads %}<button type="button" class="chip" data-p="{{ p }}">{{ name }}</button>{% endfor %}</div>
+  <button class="btn">Run</button>
+</form>
+{% if result %}
+<section class="card">
+  <h2>Level {{ result.level }} · {{ result.role }}</h2>
+  <pre class="sql">{{ result.sql }}</pre>
+  {% if result.error %}<div class="flash error">Blocked by the database: {{ result.error }}</div>
+  {% else %}<div class="flash">Executed: {{ result.statements|join(' ; ') }} · {{ result.rows|length }} row(s) · rolled back afterwards</div>{% endif %}
+  {% if result.rows %}
+  <div class="scroll"><table>
+    <tr>{% for c in result.rows[0].keys() %}<th>{{ c }}</th>{% endfor %}</tr>
+    {% for row in result.rows %}<tr>{% for c in row.values() %}<td class="mono">{{ c }}</td>{% endfor %}</tr>{% endfor %}
+  </table></div>
+  {% endif %}
+</section>
+{% endif %}
+<script>
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { document.querySelector('input[name=q]').value = b.dataset.p; }));
+</script>
+{% endblock %}

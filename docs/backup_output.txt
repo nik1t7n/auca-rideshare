@@ -1,0 +1,16 @@
+NOTICE:  database "rideshare_restore" does not exist, skipping
+restored backups/rideshare_20261208_103130.dump into rideshare_restore
+OK: every table, constraint and trigger matches rideshare
+SET
+      t      | count 
+-------------+-------
+ bookings    |  1161
+ constraints |   110
+ history     |  2139
+ payments    |   797
+ reviews     |   535
+ rides       |   600
+ triggers    |     7
+ users       |    41
+(8 rows)
+

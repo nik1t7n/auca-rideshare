@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Share the ride to campus</h1>
+  <form class="search" method="get" action="/">
+    <select name="origin"><option value="">From anywhere</option>
+      {% for l in locations %}<option value="{{ l.location_id }}" {% if args.origin == l.location_id %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+    </select>
+    <select name="destination"><option value="">To anywhere</option>
+      {% for l in locations %}<option value="{{ l.location_id }}" {% if args.destination == l.location_id %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+    </select>
+    <input type="date" name="day" value="{{ args.day or '' }}">
+    <input type="search" name="q" placeholder="Place name" value="{{ args.q }}">
+    <select name="sort">{% for s in sorts %}<option value="{{ s }}" {% if args.sort == s %}selected{% endif %}>Sort: {{ s }}</option>{% endfor %}</select>
+    <button class="btn">Search</button>
+  </form>
+</section>
+
+{% if connections %}
+<h2>With one change</h2>
+<div class="list">
+  {% for c in connections %}
+  <div class="ride combo">
+    <div class="route">
+      {% for leg in c.legs_detail %}<a href="/rides/{{ leg.ride_id }}"><b>{{ leg.origin }} → {{ leg.destination }}</b> <span>{{ leg.depart_at }}–{{ leg.arrive_at }} · {{ leg.driver }}</span></a>{% endfor %}
+    </div>
+    <div class="price">{{ c.total_price|int }} <small>som</small></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>{{ rides|length }} upcoming ride{{ '' if rides|length == 1 else 's' }}</h2>
+<div class="list">
+  {% for r in rides %}{% include "_ride_card.html" %}{% else %}<p class="empty">No rides match.</p>{% endfor %}
+</div>
+{% endblock %}

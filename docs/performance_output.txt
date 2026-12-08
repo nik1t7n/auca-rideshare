@@ -1,53 +1,53 @@
 SET
 Timing is on.
 BEGIN
-Time: 0.039 ms
+Time: 0.030 ms
 SET
-Time: 0.049 ms
+Time: 0.047 ms
 INSERT 0 200400
-Time: 6944.712 ms (00:06.945)
+Time: 6394.550 ms (00:06.395)
 ANALYZE
-Time: 67.690 ms
+Time: 38.913 ms
  rides_now 
 -----------
-    201000
+    201300
 (1 row)
 
-Time: 5.813 ms
-Time: 7.604 ms
+Time: 4.047 ms
+Time: 1.613 ms
 searching route 8 -> 13
 --- search WITH rides_search_idx
                                                                                                        QUERY PLAN                                                                                                       
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Limit (actual time=0.035..0.035 rows=1.00 loops=1)
-   Buffers: shared hit=18
-   ->  Sort (actual time=0.034..0.035 rows=1.00 loops=1)
+ Limit (actual time=0.033..0.034 rows=1.00 loops=1)
+   Buffers: shared hit=15
+   ->  Sort (actual time=0.033..0.034 rows=1.00 loops=1)
          Sort Key: r.depart_at
          Sort Method: quicksort  Memory: 25kB
-         Buffers: shared hit=18
-         ->  Nested Loop (actual time=0.028..0.031 rows=1.00 loops=1)
-               Buffers: shared hit=18
-               ->  Nested Loop (actual time=0.025..0.028 rows=1.00 loops=1)
-                     Buffers: shared hit=16
-                     ->  Nested Loop (actual time=0.020..0.024 rows=1.00 loops=1)
+         Buffers: shared hit=15
+         ->  Nested Loop (actual time=0.025..0.028 rows=1.00 loops=1)
+               Buffers: shared hit=15
+               ->  Nested Loop (actual time=0.023..0.026 rows=1.00 loops=1)
+                     Buffers: shared hit=13
+                     ->  Nested Loop (actual time=0.018..0.021 rows=1.00 loops=1)
                            Join Filter: (v.vehicle_id = r.vehicle_id)
-                           Buffers: shared hit=14
-                           ->  Nested Loop (actual time=0.019..0.022 rows=1.00 loops=1)
-                                 Buffers: shared hit=13
-                                 ->  Nested Loop (actual time=0.018..0.021 rows=1.00 loops=1)
-                                       Buffers: shared hit=12
-                                       ->  Hash Join (actual time=0.016..0.018 rows=1.00 loops=1)
+                           Buffers: shared hit=11
+                           ->  Nested Loop (actual time=0.017..0.020 rows=1.00 loops=1)
+                                 Buffers: shared hit=10
+                                 ->  Nested Loop (actual time=0.016..0.018 rows=1.00 loops=1)
+                                       Buffers: shared hit=9
+                                       ->  Hash Join (actual time=0.014..0.016 rows=1.00 loops=1)
                                              Hash Cond: (u.user_id = r.driver_id)
-                                             Buffers: shared hit=11
+                                             Buffers: shared hit=8
                                              ->  Seq Scan on users u (actual time=0.001..0.002 rows=41.00 loops=1)
                                                    Buffers: shared hit=1
-                                             ->  Hash (actual time=0.012..0.012 rows=1.00 loops=1)
+                                             ->  Hash (actual time=0.009..0.009 rows=1.00 loops=1)
                                                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
-                                                   Buffers: shared hit=10
-                                                   ->  Index Scan using rides_search_idx on rides r (actual time=0.010..0.011 rows=1.00 loops=1)
+                                                   Buffers: shared hit=7
+                                                   ->  Index Scan using rides_search_idx on rides r (actual time=0.008..0.008 rows=1.00 loops=1)
                                                          Index Cond: ((origin_id = 8) AND (destination_id = 13) AND (depart_at > now()) AND (depart_at >= (CURRENT_DATE + 100)) AND (depart_at < (CURRENT_DATE + 101)))
                                                          Index Searches: 1
-                                                         Buffers: shared hit=10
+                                                         Buffers: shared hit=7
                                        ->  Seq Scan on locations o (actual time=0.001..0.002 rows=1.00 loops=1)
                                              Filter: (location_id = 8)
                                              Rows Removed by Filter: 18
@@ -71,122 +71,121 @@ searching route 8 -> 13
                      Index Searches: 1
                      Buffers: shared hit=2
  Planning:
-   Buffers: shared hit=315 read=1
- Planning Time: 1.229 ms
- Execution Time: 0.063 ms
+   Buffers: shared hit=319
+ Planning Time: 0.994 ms
+ Execution Time: 0.060 ms
 (55 rows)
 
-Time: 2.215 ms
+Time: 1.590 ms
 DROP INDEX
-Time: 0.170 ms
+Time: 0.136 ms
 --- the same search WITHOUT the index
                                                                                                          QUERY PLAN                                                                                                         
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Limit (actual time=3.736..3.737 rows=1.00 loops=1)
-   Buffers: shared hit=7459
-   ->  Sort (actual time=3.736..3.737 rows=1.00 loops=1)
+ Limit (actual time=1.794..1.795 rows=1.00 loops=1)
+   Buffers: shared hit=2504
+   ->  Sort (actual time=1.793..1.795 rows=1.00 loops=1)
          Sort Key: r.depart_at
          Sort Method: quicksort  Memory: 25kB
-         Buffers: shared hit=7459
-         ->  Nested Loop (actual time=2.614..3.733 rows=1.00 loops=1)
-               Buffers: shared hit=7459
-               ->  Nested Loop (actual time=2.611..3.730 rows=1.00 loops=1)
+         Buffers: shared hit=2504
+         ->  Nested Loop (actual time=0.418..1.792 rows=1.00 loops=1)
+               Buffers: shared hit=2504
+               ->  Nested Loop (actual time=0.415..1.789 rows=1.00 loops=1)
                      Join Filter: (v.vehicle_id = r.vehicle_id)
-                     Buffers: shared hit=7457
-                     ->  Nested Loop (actual time=2.610..3.728 rows=1.00 loops=1)
-                           Buffers: shared hit=7456
-                           ->  Nested Loop (actual time=2.608..3.726 rows=1.00 loops=1)
-                                 Buffers: shared hit=7455
-                                 ->  Nested Loop (actual time=2.605..3.723 rows=1.00 loops=1)
+                     Buffers: shared hit=2502
+                     ->  Nested Loop (actual time=0.414..1.788 rows=1.00 loops=1)
+                           Buffers: shared hit=2501
+                           ->  Nested Loop (actual time=0.413..1.786 rows=1.00 loops=1)
+                                 Buffers: shared hit=2500
+                                 ->  Nested Loop (actual time=0.412..1.785 rows=1.00 loops=1)
                                        Join Filter: (u.user_id = r.driver_id)
                                        Rows Removed by Join Filter: 12
-                                       Buffers: shared hit=7454
-                                       ->  Nested Loop (actual time=0.005..0.027 rows=13.00 loops=1)
+                                       Buffers: shared hit=2499
+                                       ->  Nested Loop (actual time=0.005..0.028 rows=13.00 loops=1)
                                              Join Filter: (u.user_id = d.user_id)
                                              Rows Removed by Join Filter: 442
                                              Buffers: shared hit=2
-                                             ->  Seq Scan on users u (actual time=0.001..0.002 rows=41.00 loops=1)
+                                             ->  Seq Scan on users u (actual time=0.001..0.003 rows=41.00 loops=1)
                                                    Buffers: shared hit=1
                                              ->  Materialize (actual time=0.000..0.000 rows=11.10 loops=41)
                                                    Storage: Memory  Maximum Storage: 17kB
                                                    Buffers: shared hit=1
                                                    ->  Seq Scan on drivers d (actual time=0.001..0.001 rows=13.00 loops=1)
                                                          Buffers: shared hit=1
-                                       ->  Materialize (actual time=0.200..0.284 rows=1.00 loops=13)
+                                       ->  Materialize (actual time=0.031..0.135 rows=1.00 loops=13)
                                              Storage: Memory  Maximum Storage: 17kB
-                                             Buffers: shared hit=7452
-                                             ->  Bitmap Heap Scan on rides r (actual time=2.600..3.693 rows=1.00 loops=1)
+                                             Buffers: shared hit=2497
+                                             ->  Bitmap Heap Scan on rides r (actual time=0.406..1.754 rows=1.00 loops=1)
                                                    Recheck Cond: (destination_id = 13)
                                                    Filter: ((origin_id = 8) AND (status = 'scheduled'::ride_status) AND (depart_at > now()) AND (depart_at >= (CURRENT_DATE + 100)) AND (depart_at < (CURRENT_DATE + 101)))
                                                    Rows Removed by Filter: 10552
-                                                   Heap Blocks: exact=7425
-                                                   Buffers: shared hit=7452
-                                                   ->  Bitmap Index Scan on rides_destination_idx (actual time=0.576..0.576 rows=31645.00 loops=1)
+                                                   Heap Blocks: exact=2487
+                                                   Buffers: shared hit=2497
+                                                   ->  Bitmap Index Scan on rides_destination_idx (actual time=0.164..0.164 rows=10570.00 loops=1)
                                                          Index Cond: (destination_id = 13)
                                                          Index Searches: 1
-                                                         Buffers: shared hit=27
-                                 ->  Seq Scan on locations o (actual time=0.002..0.003 rows=1.00 loops=1)
+                                                         Buffers: shared hit=10
+                                 ->  Seq Scan on locations o (actual time=0.001..0.001 rows=1.00 loops=1)
                                        Filter: (location_id = 8)
                                        Rows Removed by Filter: 18
                                        Buffers: shared hit=1
-                           ->  Seq Scan on locations dst (actual time=0.001..0.002 rows=1.00 loops=1)
+                           ->  Seq Scan on locations dst (actual time=0.001..0.001 rows=1.00 loops=1)
                                  Filter: (location_id = 13)
                                  Rows Removed by Filter: 18
                                  Buffers: shared hit=1
                      ->  Seq Scan on vehicles v (actual time=0.001..0.001 rows=1.00 loops=1)
                            Buffers: shared hit=1
-               ->  Aggregate (actual time=0.002..0.002 rows=1.00 loops=1)
+               ->  Aggregate (actual time=0.002..0.003 rows=1.00 loops=1)
                      Buffers: shared hit=2
-                     ->  Index Only Scan using bookings_ride_confirmed_idx on bookings b (actual time=0.001..0.001 rows=0.00 loops=1)
+                     ->  Index Only Scan using bookings_ride_confirmed_idx on bookings b (actual time=0.002..0.002 rows=0.00 loops=1)
                            Index Cond: (ride_id = r.ride_id)
                            Heap Fetches: 0
                            Index Searches: 1
                            Buffers: shared hit=2
  Planning:
    Buffers: shared hit=29
- Planning Time: 0.604 ms
- Execution Time: 3.750 ms
+ Planning Time: 0.556 ms
+ Execution Time: 1.809 ms
 (64 rows)
 
-Time: 4.555 ms
+Time: 2.538 ms
 DROP INDEX
-Time: 0.087 ms
+Time: 0.060 ms
 --- the same search WITHOUT any helpful index (full table scan)
                                                                                                                          QUERY PLAN                                                                                                                         
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Limit (actual time=5.208..5.856 rows=1.00 loops=1)
-   Buffers: shared hit=7515
-   ->  Nested Loop (actual time=5.208..5.856 rows=1.00 loops=1)
+ Limit (actual time=6.075..6.863 rows=1.00 loops=1)
+   Buffers: shared hit=2563
+   ->  Nested Loop (actual time=6.075..6.863 rows=1.00 loops=1)
          Join Filter: (u.user_id = d.user_id)
-         Buffers: shared hit=7515
-         ->  Nested Loop (actual time=5.204..5.852 rows=1.00 loops=1)
-               Buffers: shared hit=7514
-               ->  Nested Loop (actual time=5.184..5.831 rows=1.00 loops=1)
+         Buffers: shared hit=2563
+         ->  Nested Loop (actual time=6.071..6.859 rows=1.00 loops=1)
+               Buffers: shared hit=2562
+               ->  Nested Loop (actual time=6.047..6.835 rows=1.00 loops=1)
                      Join Filter: (v.vehicle_id = r.vehicle_id)
-                     Buffers: shared hit=7512
-                     ->  Nested Loop (actual time=5.181..5.828 rows=1.00 loops=1)
+                     Buffers: shared hit=2560
+                     ->  Nested Loop (actual time=6.044..6.831 rows=1.00 loops=1)
                            Join Filter: (u.user_id = r.driver_id)
                            Rows Removed by Join Filter: 1
-                           Buffers: shared hit=7511
-                           ->  Nested Loop (actual time=5.179..5.826 rows=1.00 loops=1)
-                                 Buffers: shared hit=7510
-                                 ->  Nested Loop (actual time=5.177..5.824 rows=1.00 loops=1)
-                                       Buffers: shared hit=7509
-                                       ->  Gather Merge (actual time=5.173..5.819 rows=1.00 loops=1)
-                                             Workers Planned: 2
-                                             Workers Launched: 2
-                                             Buffers: shared hit=7508
-                                             ->  Sort (actual time=3.500..3.500 rows=0.33 loops=3)
+                           Buffers: shared hit=2559
+                           ->  Nested Loop (actual time=6.038..6.825 rows=1.00 loops=1)
+                                 Buffers: shared hit=2558
+                                 ->  Nested Loop (actual time=6.036..6.823 rows=1.00 loops=1)
+                                       Buffers: shared hit=2557
+                                       ->  Gather Merge (actual time=6.030..6.817 rows=1.00 loops=1)
+                                             Workers Planned: 1
+                                             Workers Launched: 1
+                                             Buffers: shared hit=2556
+                                             ->  Sort (actual time=4.040..4.041 rows=0.50 loops=2)
                                                    Sort Key: r.depart_at
                                                    Sort Method: quicksort  Memory: 25kB
-                                                   Buffers: shared hit=7508
+                                                   Buffers: shared hit=2556
                                                    Worker 0:  Sort Method: quicksort  Memory: 25kB
-                                                   Worker 1:  Sort Method: quicksort  Memory: 25kB
-                                                   ->  Parallel Seq Scan on rides r (actual time=2.694..3.482 rows=0.33 loops=3)
+                                                   ->  Parallel Seq Scan on rides r (actual time=1.581..4.026 rows=0.50 loops=2)
                                                          Filter: ((origin_id = 8) AND (destination_id = 13) AND (status = 'scheduled'::ride_status) AND (depart_at > now()) AND (depart_at >= (CURRENT_DATE + 100)) AND (depart_at < (CURRENT_DATE + 101)))
-                                                         Rows Removed by Filter: 67000
-                                                         Buffers: shared hit=7430
-                                       ->  Seq Scan on locations o (actual time=0.003..0.004 rows=1.00 loops=1)
+                                                         Rows Removed by Filter: 100650
+                                                         Buffers: shared hit=2517
+                                       ->  Seq Scan on locations o (actual time=0.005..0.005 rows=1.00 loops=1)
                                              Filter: (location_id = 8)
                                              Rows Removed by Filter: 18
                                              Buffers: shared hit=1
@@ -194,13 +193,13 @@ Time: 0.087 ms
                                        Filter: (location_id = 13)
                                        Rows Removed by Filter: 18
                                        Buffers: shared hit=1
-                           ->  Seq Scan on users u (actual time=0.001..0.002 rows=2.00 loops=1)
+                           ->  Seq Scan on users u (actual time=0.005..0.005 rows=2.00 loops=1)
                                  Buffers: shared hit=1
-                     ->  Seq Scan on vehicles v (actual time=0.002..0.002 rows=1.00 loops=1)
+                     ->  Seq Scan on vehicles v (actual time=0.003..0.003 rows=1.00 loops=1)
                            Buffers: shared hit=1
-               ->  Aggregate (actual time=0.019..0.020 rows=1.00 loops=1)
+               ->  Aggregate (actual time=0.022..0.023 rows=1.00 loops=1)
                      Buffers: shared hit=2
-                     ->  Index Only Scan using bookings_ride_confirmed_idx on bookings b (actual time=0.004..0.004 rows=0.00 loops=1)
+                     ->  Index Only Scan using bookings_ride_confirmed_idx on bookings b (actual time=0.021..0.021 rows=0.00 loops=1)
                            Index Cond: (ride_id = r.ride_id)
                            Heap Fetches: 0
                            Index Searches: 1
@@ -209,10 +208,10 @@ Time: 0.087 ms
                Buffers: shared hit=1
  Planning:
    Buffers: shared hit=29
- Planning Time: 0.665 ms
- Execution Time: 5.871 ms
-(57 rows)
+ Planning Time: 0.604 ms
+ Execution Time: 6.885 ms
+(56 rows)
 
-Time: 6.720 ms
+Time: 7.701 ms
 ROLLBACK
-Time: 0.130 ms
+Time: 0.068 ms

@@ -1,8 +1,8 @@
-[ 0.01s] setup: ride 602 has 1 seat; passengers 30 and 31 both want it
+[ 0.01s] setup: ride 907 has 1 seat; passengers 30 and 31 both want it
 [ 0.02s] A: BEGIN; INSERT INTO bookings ...
-[ 0.02s] A: insert done, seat is mine (not committed yet)
-[ 0.22s] B: BEGIN; INSERT INTO bookings ...
+[ 0.03s] A: insert done, seat is mine (not committed yet)
+[ 0.23s] B: BEGIN; INSERT INTO bookings ...
 [ 2.03s] A: COMMIT ok
-[ 2.03s] B: ROLLBACK: Not enough free seats: 0 left [bookings_capacity]
-[ 2.04s] result: bookings on ride 602: [(30, 'confirmed')]
-[ 2.04s] result: seats left: 0
+[ 2.04s] B: ROLLBACK: Not enough free seats: 0 left [bookings_capacity]
+[ 2.04s] result: bookings on ride 907: [(30, 'confirmed')]
+[ 2.05s] result: seats left: 0

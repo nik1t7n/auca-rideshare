@@ -1,0 +1,93 @@
+erDiagram
+    USERS ||--o| USER_CREDENTIALS : "has password"
+    USERS ||--o| DRIVERS : "may drive as"
+    USERS |o--o{ DRIVERS : "verifies"
+    DRIVERS ||--o{ VEHICLES : "owns"
+    DRIVERS ||--o{ RIDES : "drives"
+    VEHICLES ||--o{ RIDES : "used for"
+    LOCATIONS ||--o{ RIDES : "starts at"
+    LOCATIONS ||--o{ RIDES : "ends at"
+    RIDES ||--o{ BOOKINGS : "has"
+    USERS ||--o{ BOOKINGS : "books"
+    BOOKINGS ||--o{ BOOKING_STATUS_HISTORY : "logged in"
+    BOOKINGS ||--o| PAYMENTS : "paid by"
+    BOOKINGS ||--o| REVIEWS : "rated in"
+
+    USERS {
+        int user_id PK
+        citext email UK "must end with @auca.kg"
+        text full_name
+        text phone UK "+996XXXXXXXXX"
+        affiliation affiliation "student | staff"
+        user_role role "member | admin"
+        timestamptz created_at
+    }
+    USER_CREDENTIALS {
+        int user_id PK, FK
+        text password_hash "bcrypt, app role has no access"
+    }
+    DRIVERS {
+        int user_id PK, FK
+        text license_number UK
+        date license_expires
+        timestamptz verified_at
+        int verified_by FK
+    }
+    VEHICLES {
+        int vehicle_id PK
+        int driver_id FK
+        text plate UK "01KG123ABC"
+        text make
+        text model
+        smallint seats "1-7"
+        boolean is_active
+    }
+    LOCATIONS {
+        int location_id PK
+        text name UK
+        text district
+        location_kind kind
+        numeric lat
+        numeric lon
+    }
+    RIDES {
+        int ride_id PK
+        int driver_id FK
+        int vehicle_id FK "(vehicle_id, driver_id) pair"
+        int origin_id FK
+        int destination_id FK "differs from origin"
+        timestamptz depart_at "no overlap per driver"
+        timestamptz arrive_at
+        smallint seats_offered "<= vehicle seats"
+        numeric price_som
+        ride_status status "scheduled | completed | cancelled"
+    }
+    BOOKINGS {
+        int booking_id PK
+        int ride_id FK
+        int passenger_id FK "not the driver"
+        smallint seats "sum <= seats_offered"
+        booking_status status "confirmed | cancelled | completed | no_show"
+        text pickup_note
+    }
+    BOOKING_STATUS_HISTORY {
+        bigint history_id PK
+        int booking_id FK
+        booking_status old_status
+        booking_status new_status
+        int changed_by FK
+        timestamptz changed_at
+    }
+    PAYMENTS {
+        int payment_id PK
+        int booking_id FK, UK
+        numeric amount_som
+        payment_method method
+        timestamptz paid_at
+    }
+    REVIEWS {
+        int review_id PK
+        int booking_id FK, UK
+        smallint rating "1-5"
+        text comment
+    }

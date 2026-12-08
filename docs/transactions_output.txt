@@ -3,23 +3,26 @@ SET
 BEGIN
  booking_id |  status   
 ------------+-----------
-        973 | confirmed
+       1290 | confirmed
+       1291 | confirmed
 
 UPDATE 1
  booking_id |  status   
 ------------+-----------
-        973 | completed
+       1290 | completed
+       1291 | completed
 
 ROLLBACK
  booking_id |  status   
 ------------+-----------
-        973 | confirmed
+       1290 | confirmed
+       1291 | confirmed
 
 === 2. A failure in the middle undoes everything before it
 BEGIN
 INSERT 0 1
-step 1 inserted booking 1170
-psql:db/demo/transactions.sql:26: ERROR:  Not enough free seats: 2 left
+step 1 inserted booking 1526
+psql:db/demo/transactions.sql:28: ERROR:  Not enough free seats: 0 left
 CONTEXT:  PL/pgSQL function bookings_guard() line 41 at RAISE
 ROLLBACK
  step1_booking_still_exists 
@@ -30,16 +33,16 @@ ROLLBACK
 BEGIN
  booking_id | ride_id 
 ------------+---------
-       1172 |     483
+       1528 |     730
 
 INSERT 0 1
 SAVEPOINT
-psql:db/demo/transactions.sql:37: ERROR:  duplicate key value violates unique constraint "bookings_one_active_per_passenger"
-DETAIL:  Key (ride_id, passenger_id)=(483, 41) already exists.
+psql:db/demo/transactions.sql:39: ERROR:  duplicate key value violates unique constraint "bookings_one_active_per_passenger"
+DETAIL:  Key (ride_id, passenger_id)=(730, 41) already exists.
 ROLLBACK
  booking_id | ride_id |  status   
 ------------+---------+-----------
-       1172 |     483 | confirmed
+       1528 |     730 | confirmed
 
 RELEASE
 ROLLBACK

@@ -1,0 +1,47 @@
+--- 1. book more seats than the ride has
+psql:scripts/verify_rules.sql:8: ERROR:  Not enough free seats: 1 left
+CONTEXT:  PL/pgSQL function bookings_guard() line 41 at RAISE
+--- 2. driver publishes a second ride that overlaps the first
+psql:scripts/verify_rules.sql:14: ERROR:  conflicting key value violates exclusion constraint "rides_no_driver_overlap"
+DETAIL:  Key (driver_id, tstzrange(depart_at, arrive_at))=(5, ["2026-12-08 17:10:00+06","2026-12-08 18:05:00+06")) conflicts with existing key (driver_id, tstzrange(depart_at, arrive_at))=(5, ["2026-12-08 17:00:00+06","2026-12-08 17:55:00+06")).
+--- 3. driver books own ride
+psql:scripts/verify_rules.sql:18: ERROR:  Drivers cannot book their own ride
+CONTEXT:  PL/pgSQL function bookings_guard() line 22 at RAISE
+--- 4. same passenger books the same ride twice
+psql:scripts/verify_rules.sql:22: ERROR:  duplicate key value violates unique constraint "bookings_one_active_per_passenger"
+DETAIL:  Key (ride_id, passenger_id)=(724, 33) already exists.
+--- 5. unverified driver (user 14) publishes a ride
+psql:scripts/verify_rules.sql:28: ERROR:  Driver 14 is not verified yet
+CONTEXT:  PL/pgSQL function rides_guard() line 11 at RAISE
+--- 6. ride uses another driver's car
+psql:scripts/verify_rules.sql:33: ERROR:  insert or update on table "rides" violates foreign key constraint "rides_vehicle_of_driver_fkey"
+DETAIL:  Key (vehicle_id, driver_id)=(2, 2) is not present in table "vehicles".
+--- 7. review a trip that has not happened
+psql:scripts/verify_rules.sql:37: ERROR:  Only a completed trip can have a review
+CONTEXT:  PL/pgSQL function completed_booking_only() line 7 at RAISE
+--- 8. reopen a cancelled booking
+psql:scripts/verify_rules.sql:41: ERROR:  Booking 3 is already cancelled
+CONTEXT:  PL/pgSQL function bookings_guard() line 10 at RAISE
+--- 9. non-AUCA e-mail
+psql:scripts/verify_rules.sql:45: ERROR:  new row for relation "users" violates check constraint "users_email_auca"
+DETAIL:  Failing row contains (43, someone@gmail.com, Some One, null, student, member, 2026-12-08 10:43:17.458795+06).
+CONTEXT:  SQL statement "INSERT INTO users (email, full_name, phone, affiliation)
+    VALUES (lower(btrim(p_email)), btrim(p_full_name), nullif(btrim(p_phone), ''), p_affiliation)
+    RETURNING user_id"
+PL/pgSQL function register_user(text,text,text,affiliation,text) line 9 at SQL statement
+--- 10. app role reads password hashes
+psql:scripts/verify_rules.sql:48: ERROR:  permission denied for table user_credentials
+--- 11. app role deletes a booking
+psql:scripts/verify_rules.sql:50: ERROR:  permission denied for table bookings
+--- 12. app role makes itself admin
+psql:scripts/verify_rules.sql:52: ERROR:  permission denied for table users
+--- 13. app role forges booking history
+psql:scripts/verify_rules.sql:54: ERROR:  permission denied for table booking_status_history
+--- 14. app role drops a table
+psql:scripts/verify_rules.sql:56: ERROR:  must be owner of table bookings
+--- 15. driver marks a ride completed before it departs
+psql:scripts/verify_rules.sql:59: ERROR:  Ride 724 has not departed yet
+CONTEXT:  PL/pgSQL function rides_guard() line 31 at RAISE
+--- 16. driver cancels a ride that has already left
+psql:scripts/verify_rules.sql:63: ERROR:  Ride 721 has already departed; mark it completed instead
+CONTEXT:  PL/pgSQL function rides_guard() line 35 at RAISE

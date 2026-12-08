@@ -1,30 +1,30 @@
 
 ### Normal search
 input: Asan
-  level 1: ran SELECT 4 -> 4 rows | first row: ride_id=533, origin=Asanbay, destination=AUCA Campus
-  level 2: ran SELECT 4 -> 4 rows | first row: ride_id=533, origin=Asanbay, destination=AUCA Campus
-  level 3: ran SELECT 4 -> 4 rows | first row: ride_id=533, origin=Asanbay, destination=AUCA Campus
+  level 1: ran SELECT 5 -> 5 rows | first row: ride_id=729, origin=Asanbay, destination=AUCA Campus
+  level 2: ran SELECT 5 -> 5 rows | first row: ride_id=729, origin=Asanbay, destination=AUCA Campus
+  level 3: ran SELECT 5 -> 5 rows | first row: ride_id=729, origin=Asanbay, destination=AUCA Campus
 
 ### Bypass the filter
 input: zzz' OR 1=1 --
-  level 1: ran SELECT 600 -> 600 rows | first row: ride_id=483, origin=AUCA Campus, destination=Dordoi Plaza
-  level 2: ran SELECT 600 -> 600 rows | first row: ride_id=483, origin=AUCA Campus, destination=Dordoi Plaza
+  level 1: ran SELECT 900 -> 900 rows | first row: ride_id=721, origin=12th Microdistrict, destination=AUCA Campus
+  level 2: ran SELECT 900 -> 900 rows | first row: ride_id=721, origin=12th Microdistrict, destination=AUCA Campus
   level 3: ran SELECT 0 -> 0 rows
 
 ### Steal password hashes
-input: ' UNION SELECT u.user_id, u.email::text, c.password_hash, u.full_name, 'x', 'x' FROM users u JOIN user_credentials c USING (user_id) --
-  level 1: ran SELECT 157 -> 157 rows | 41 stolen accounts, e.g. ride_id=4, origin=toktogulov_e@auca.kg, destination=$2a$10$x20qu.P1Hqq6TQcYRzctv
+input: zzz' UNION SELECT u.user_id, u.email::text, c.password_hash, u.full_name, 'x', 'x' FROM users u JOIN user_credentials c USING (user_id) --
+  level 1: ran SELECT 41 -> 41 rows | 41 stolen accounts, e.g. ride_id=34, origin=tologonov_e@auca.kg, destination=$2a$10$6GHctlWmQ5oJDmHDnsTr3
   level 2: BLOCKED  InsufficientPrivilege: permission denied for table user_credentials
   level 3: ran SELECT 0 -> 0 rows
 
 ### Stacked query: drop a table
 input: '; DROP TABLE payments CASCADE; --
-  level 1: ran SELECT 116 ; DROP TABLE -> 116 rows | first row: ride_id=483, origin=AUCA Campus, destination=Dordoi Plaza
+  level 1: ran SELECT 178 ; DROP TABLE -> 178 rows | first row: ride_id=721, origin=12th Microdistrict, destination=AUCA Campus
   level 2: BLOCKED  InsufficientPrivilege: must be owner of table payments
   level 3: ran SELECT 0 -> 0 rows
 
 ### Stacked query: change prices
 input: '; UPDATE rides SET price_som = 0; --
-  level 1: ran SELECT 116 ; UPDATE 600 -> 116 rows | first row: ride_id=483, origin=AUCA Campus, destination=Dordoi Plaza
-  level 2: ran SELECT 116 ; UPDATE 600 -> 116 rows | first row: ride_id=483, origin=AUCA Campus, destination=Dordoi Plaza
+  level 1: ran SELECT 178 ; UPDATE 900 -> 178 rows | first row: ride_id=721, origin=12th Microdistrict, destination=AUCA Campus
+  level 2: ran SELECT 178 ; UPDATE 900 -> 178 rows | first row: ride_id=721, origin=12th Microdistrict, destination=AUCA Campus
   level 3: ran SELECT 0 -> 0 rows

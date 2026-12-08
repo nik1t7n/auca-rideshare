@@ -39,8 +39,11 @@
   </table>
   {% if ride.status == 'scheduled' %}
   <div class="actions">
+    {% if ride.depart_at <= now %}
     <form method="post" action="/rides/{{ ride.ride_id }}/status"><input type="hidden" name="status" value="completed"><button class="btn">Mark trip completed</button></form>
+    {% else %}
     <form method="post" action="/rides/{{ ride.ride_id }}/status"><input type="hidden" name="status" value="cancelled"><button class="btn danger">Cancel ride</button></form>
+    {% endif %}
   </div>
   {% endif %}
 {% elif not user %}

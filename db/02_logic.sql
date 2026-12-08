@@ -70,6 +70,14 @@ BEGIN
             RAISE EXCEPTION 'Ride % is already %', OLD.ride_id, OLD.status
                 USING ERRCODE = 'check_violation', CONSTRAINT = 'rides_status_final';
         END IF;
+        IF NEW.status = 'completed' AND OLD.status = 'scheduled' AND NEW.depart_at > now() THEN
+            RAISE EXCEPTION 'Ride % has not departed yet', OLD.ride_id
+                USING ERRCODE = 'check_violation', CONSTRAINT = 'rides_not_departed';
+        END IF;
+        IF NEW.status = 'cancelled' AND OLD.status = 'scheduled' AND NEW.depart_at <= now() THEN
+            RAISE EXCEPTION 'Ride % has already departed; mark it completed instead', OLD.ride_id
+                USING ERRCODE = 'check_violation', CONSTRAINT = 'rides_already_departed';
+        END IF;
         IF NEW.seats_offered < OLD.seats_offered THEN
             SELECT coalesce(sum(seats), 0) INTO v_booked
             FROM bookings WHERE ride_id = NEW.ride_id AND status = 'confirmed';

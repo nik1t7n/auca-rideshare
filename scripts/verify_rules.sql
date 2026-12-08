@@ -54,3 +54,11 @@ BEGIN; SET LOCAL ROLE rideshare_app; UPDATE users SET role = 'admin' WHERE user_
 BEGIN; SET LOCAL ROLE rideshare_app; INSERT INTO booking_status_history (booking_id, new_status) VALUES (1, 'completed'); ROLLBACK;
 \echo '--- 14. app role drops a table'
 BEGIN; SET LOCAL ROLE rideshare_app; DROP TABLE bookings; ROLLBACK;
+\echo '--- 15. driver marks a ride completed before it departs'
+BEGIN;
+UPDATE rides SET status = 'completed' WHERE ride_id = (SELECT min(ride_id) FROM rides WHERE status = 'scheduled' AND depart_at > now());
+ROLLBACK;
+\echo '--- 16. driver cancels a ride that has already left'
+BEGIN;
+UPDATE rides SET status = 'cancelled' WHERE ride_id = (SELECT min(ride_id) FROM rides WHERE status = 'scheduled' AND depart_at <= now());
+ROLLBACK;

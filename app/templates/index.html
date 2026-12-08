@@ -19,7 +19,7 @@
 {% if connections %}
 <h2>With one change</h2>
 <div class="list">
-  {% for c in connections %}
+  {% for c in connections[:4] %}
   <div class="ride combo">
     <div class="route">
       {% for leg in c.legs_detail %}<a href="/rides/{{ leg.ride_id }}"><b>{{ leg.origin }} → {{ leg.destination }}</b> <span>{{ leg.depart_at }}–{{ leg.arrive_at }} · {{ leg.driver }}</span></a>{% endfor %}

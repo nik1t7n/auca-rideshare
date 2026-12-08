@@ -70,39 +70,44 @@ JOIN LATERAL (
 ) AS c ON true;
 
 -- ---------------------------------------------------------------- rides: 60 days back, 14 ahead
--- One trip per driver per day (morning to campus or evening home), so the
--- no-overlap exclusion constraint is respected by construction.
+-- One trip per driver per day, so the no-overlap exclusion constraint holds by construction:
+-- morning (home -> campus), evening (campus -> home or city) or late morning (campus -> city).
+-- Late-morning trips leave campus soon after the morning ones arrive, so the
+-- "with one change" search finds real connections (home -> campus -> city).
 WITH campus AS (SELECT location_id FROM locations WHERE kind = 'campus'),
      homes  AS (SELECT array_agg(location_id ORDER BY location_id) AS ids FROM locations WHERE kind = 'residential'),
      far    AS (SELECT array_agg(location_id ORDER BY location_id) AS ids FROM locations WHERE kind IN ('landmark', 'transport')),
      plan AS (
-        SELECT d, k,
-               (current_date + k)::timestamp AS day,
-               (d + k) % 2 = 0 AS morning,
-               k % 7 = 0       AS to_city
+        SELECT d, k, (current_date + k)::timestamp AS day,
+               CASE WHEN (d + k + 600) % 3 = 0 THEN 'midday'
+                    WHEN (d + k) % 2 = 0       THEN 'morning'
+                    ELSE 'evening' END AS slot,
+               k % 7 = 0 AS to_city
         FROM generate_series(2, 13) AS d, generate_series(-60, 14) AS k
-        WHERE (d + k) % 3 <> 0
      )
 INSERT INTO rides (driver_id, vehicle_id, origin_id, destination_id, depart_at, arrive_at,
                    seats_offered, price_som, created_at)
 SELECT p.d, v.vehicle_id,
-       CASE WHEN p.morning THEN h.ids[1 + (p.d * 3 + p.k + 600) % array_length(h.ids, 1)] ELSE c.location_id END,
-       CASE WHEN NOT p.morning AND p.to_city THEN f.ids[1 + (p.d + p.k + 600) % array_length(f.ids, 1)]
-            WHEN p.morning THEN c.location_id
+       CASE WHEN p.slot = 'morning' THEN h.ids[1 + (p.d * 3 + p.k + 600) % array_length(h.ids, 1)]
+            ELSE c.location_id END,
+       CASE WHEN p.slot = 'morning' THEN c.location_id
+            WHEN p.slot = 'midday' OR p.to_city THEN f.ids[1 + (p.d + p.k + 600) % array_length(f.ids, 1)]
             ELSE h.ids[1 + (p.d * 3 + p.k + 600) % array_length(h.ids, 1)] END,
        t.depart,
        t.depart + make_interval(mins => 25 + ((p.d * 7 + p.k + 600) % 4) * 10),
        least(v.seats, 2 + (p.d + p.k + 600) % 3),
-       CASE WHEN NOT p.morning AND p.to_city THEN 250 ELSE 80 + ((p.d * 13 + p.k * 7 + 900) % 9) * 15 END,
+       CASE WHEN p.slot = 'midday' OR (p.slot = 'evening' AND p.to_city) THEN 250
+            ELSE 80 + ((p.d * 13 + p.k * 7 + 900) % 9) * 15 END,
        t.depart - interval '2 days'
 FROM plan p
 JOIN vehicles v ON v.driver_id = p.d
 CROSS JOIN campus c CROSS JOIN homes h CROSS JOIN far f
 CROSS JOIN LATERAL (
-    SELECT CASE WHEN p.morning
-                THEN p.day + interval '7 hours 30 minutes' + make_interval(mins => (p.d % 4) * 15)
-                ELSE p.day + interval '17 hours' + make_interval(mins => (p.d % 5) * 20)
-           END::timestamptz AS depart
+    SELECT (p.day + CASE p.slot
+                WHEN 'morning' THEN interval '7 hours 30 minutes' + make_interval(mins => (p.d % 4) * 15)
+                WHEN 'midday'  THEN interval '9 hours'            + make_interval(mins => (p.d % 4) * 20)
+                ELSE                interval '17 hours'           + make_interval(mins => (p.d % 5) * 20)
+            END)::timestamptz AS depart
 ) t;
 
 -- ---------------------------------------------------------------- bookings
@@ -122,13 +127,17 @@ CROSS JOIN LATERAL generate_series(1,
 
 -- some passengers cancel, some do not show up
 UPDATE bookings b SET status = 'cancelled'
-FROM rides r WHERE r.ride_id = b.ride_id AND r.depart_at < now() AND b.booking_id % 10 = 3;
+FROM rides r WHERE r.ride_id = b.ride_id AND r.depart_at < now() - interval '3 hours' AND b.booking_id % 10 = 3;
 UPDATE bookings b SET status = 'no_show'
-FROM rides r WHERE r.ride_id = b.ride_id AND r.depart_at < now() AND b.status = 'confirmed' AND b.booking_id % 23 = 0;
+FROM rides r WHERE r.ride_id = b.ride_id AND r.depart_at < now() - interval '3 hours' AND b.status = 'confirmed' AND b.booking_id % 23 = 0;
 
--- past rides: a few cancelled by the driver, the rest completed (triggers update the bookings)
-UPDATE rides SET status = 'cancelled' WHERE depart_at < now() AND ride_id % 19 = 0;
-UPDATE rides SET status = 'completed' WHERE depart_at < now() AND status = 'scheduled';
+-- past rides: a few cancelled by the driver before departure (the seed cancels them as of
+-- their creation time, which the departure rule allows only for the seed), the rest completed.
+-- Rides that left during the last 3 hours stay 'scheduled': drivers close them in the app.
+ALTER TABLE rides DISABLE TRIGGER rides_guard;
+UPDATE rides SET status = 'cancelled' WHERE depart_at < now() - interval '3 hours' AND ride_id % 19 = 0;
+ALTER TABLE rides ENABLE TRIGGER rides_guard;
+UPDATE rides SET status = 'completed' WHERE depart_at < now() - interval '3 hours' AND status = 'scheduled';
 
 -- ---------------------------------------------------------------- money and ratings
 INSERT INTO payments (booking_id, amount_som, method, paid_at)

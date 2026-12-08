@@ -14,6 +14,9 @@ pool = ConnectionPool(
     min_size=1,
     max_size=10,
     kwargs={"row_factory": dict_row, "options": "-c timezone=Asia/Bishkek"},
+    # Ping a connection before handing it out, so a database restart costs a
+    # reconnect instead of a failed request.
+    check=ConnectionPool.check_connection,
     open=False,
 )
 
@@ -58,6 +61,8 @@ FRIENDLY = {
     "rides_time_order": "Arrival must be after departure and within 6 hours.",
     "rides_route_differs": "Origin and destination must be different places.",
     "rides_status_final": "This ride is already closed.",
+    "rides_not_departed": "A ride can be completed only after it departs.",
+    "rides_already_departed": "The ride has already left; mark it completed instead.",
     "users_email_key": "An account with this e-mail already exists.",
     "users_phone_key": "This phone number is already registered.",
     "users_email_auca": "Use your AUCA e-mail (name@auca.kg).",

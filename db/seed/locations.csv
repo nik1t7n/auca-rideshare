@@ -1,0 +1,20 @@
+name,district,kind,lat,lon
+AUCA Campus,Oktyabrsky,campus,42.81150,74.62760
+Asanbay,Oktyabrsky,residential,42.81720,74.63520
+Kok-Jar,Oktyabrsky,residential,42.80970,74.61100
+Orto-Sai,Oktyabrsky,residential,42.82700,74.61900
+12th Microdistrict,Oktyabrsky,residential,42.85000,74.62500
+Tunguch,Oktyabrsky,residential,42.83500,74.66000
+Vostok-5,Oktyabrsky,residential,42.84400,74.65800
+Alamedin-1,Sverdlovsky,residential,42.88990,74.63590
+Djal,Leninsky,residential,42.81900,74.56000
+Ak-Orgo,Leninsky,residential,42.90100,74.56300
+Ala-Too Square,Pervomaisky,landmark,42.87650,74.60380
+Osh Bazaar,Leninsky,landmark,42.87470,74.57250
+Dordoi Plaza,Pervomaisky,landmark,42.87470,74.61930
+Vefa Center,Oktyabrsky,landmark,42.85760,74.61010
+Bishkek Park,Pervomaisky,landmark,42.87610,74.59050
+Asia Mall,Oktyabrsky,landmark,42.85470,74.58600
+Western Bus Station,Leninsky,transport,42.87770,74.55400
+Eastern Bus Station,Sverdlovsky,transport,42.88240,74.64680
+Manas International Airport,Chui Region,transport,43.06130,74.47760

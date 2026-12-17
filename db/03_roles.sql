@@ -32,6 +32,10 @@ GRANT SELECT ON users, drivers, vehicles, locations, rides, bookings,
       TO rideshare_app;
 GRANT INSERT ON drivers, vehicles, rides, bookings, payments, reviews TO rideshare_app;
 -- Column-level UPDATE: the app can change only what the product lets people change.
+-- DELETE only where removing a row is a real action: an admin rejects an unanswered driver
+-- application (its cars go with it by ON DELETE CASCADE) and a driver removes a car that never drove.
+-- Trips, bookings, payments, reviews and history can never be deleted by the app.
+GRANT DELETE ON drivers, vehicles TO rideshare_app;
 GRANT UPDATE (full_name, phone)                       ON users    TO rideshare_app;
 GRANT UPDATE (verified_at, verified_by)               ON drivers  TO rideshare_app;
 GRANT UPDATE (is_active)                              ON vehicles TO rideshare_app;

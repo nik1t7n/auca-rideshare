@@ -182,6 +182,29 @@ FROM drivers d JOIN users u USING (user_id)
 WHERE d.verified_at IS NULL
 ORDER BY d.applied_at
 """
+# Admin rejects an application: one DELETE, and ON DELETE CASCADE removes the applicant's cars.
+# The trigger drivers_guard_delete refuses it for a verified driver.
+REJECT_DRIVER = "DELETE FROM drivers WHERE user_id = %(driver_id)s AND verified_at IS NULL RETURNING user_id"
+
+# Drivers sometimes forget to press "completed". One bulk UPDATE closes every ride that arrived
+# more than a day ago; the status trigger completes their bookings in the same transaction.
+STALE_RIDES = "SELECT count(*) AS n FROM rides WHERE status = 'scheduled' AND arrive_at < now() - interval '1 day'"
+CLOSE_FINISHED_RIDES = """
+UPDATE rides SET status = 'completed'
+WHERE status = 'scheduled' AND arrive_at < now() - interval '1 day'
+RETURNING ride_id
+"""
+
+# A car that never drove is deleted. A car with trips is history (rides point at it with
+# ON DELETE RESTRICT), so it is only retired, and not while it still has upcoming rides.
+DELETE_VEHICLE = "DELETE FROM vehicles WHERE vehicle_id = %(vehicle_id)s AND driver_id = %(user_id)s RETURNING vehicle_id"
+RETIRE_VEHICLE = """
+UPDATE vehicles v SET is_active = false
+WHERE v.vehicle_id = %(vehicle_id)s AND v.driver_id = %(user_id)s
+  AND NOT EXISTS (SELECT 1 FROM rides r WHERE r.vehicle_id = v.vehicle_id AND r.status = 'scheduled')
+RETURNING vehicle_id
+"""
+
 VERIFY_DRIVER = """
 UPDATE drivers SET verified_at = now(), verified_by = %(admin_id)s
 WHERE user_id = %(driver_id)s AND verified_at IS NULL

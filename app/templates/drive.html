@@ -38,6 +38,15 @@
     </div>
     <button class="btn">Publish ride</button>
   </form>
+  <div class="card">
+    <h2>My cars</h2>
+    <table>
+      {% for v in vehicles %}
+      <tr><td>{{ v.make }} {{ v.model }} · {{ v.color }}</td><td>{{ v.plate }}</td><td>{{ v.seats }} seats</td>
+          <td><form method="post" action="/drive/vehicle/{{ v.vehicle_id }}/remove"><button class="btn small ghost">Remove</button></form></td></tr>
+      {% else %}<tr><td class="empty">No cars yet.</td></tr>{% endfor %}
+    </table>
+  </div>
   <form class="card form" method="post" action="/drive/vehicle">
     <h2>Add a car</h2>
     <div class="row">

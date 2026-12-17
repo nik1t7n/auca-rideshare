@@ -43,7 +43,7 @@ A deliberate exception is `rides.driver_id`, which could be derived from `vehicl
 | `payments` → `bookings` | `RESTRICT` | money records are never deleted indirectly |
 | `reviews`, `booking_status_history` → `bookings` | `CASCADE` | they only describe the booking |
 
-In practice nothing is deleted: the app role has no `DELETE` privilege. Rides and bookings are cancelled, which keeps the history.
+Trips, bookings, payments, reviews and history are never deleted: the app role has no `DELETE` on them, and rides and bookings are cancelled instead, which keeps the history. The app deletes in two places only: an admin rejects an unanswered driver application (its cars go with it by `CASCADE`, and a trigger refuses to delete a verified driver), and a driver removes a car that never drove. A car with trips is protected by `RESTRICT`, so the app retires it (`is_active = false`) instead.
 
 ## Constraints that carry business rules
 

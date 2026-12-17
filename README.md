@@ -50,8 +50,10 @@ Open http://localhost:8000. Demo accounts (all with password `rideshare-demo`):
 |---|---|---|
 | Register with an `@auca.kg` e-mail | anyone | `/register` |
 | Apply as a driver with a licence and a car | user | `/drive` |
-| Verify the driver's licence | admin | `/admin` |
+| Verify or reject a driver application | admin | `/admin` |
+| Close rides drivers forgot to mark completed (one bulk update) | admin | `/admin` |
 | Publish a ride: from, to, time, seats, price | verified driver | `/drive` |
+| Add a car, remove a car (a car with trips is kept as history) | verified driver | `/drive` |
 | Search rides by place, day, text; sort; trips with one change | anyone | `/` |
 | Book seats, cancel a booking | passenger | `/rides/{id}`, `/me` |
 | Mark the trip completed, record payments | driver | `/rides/{id}` |
@@ -105,18 +107,18 @@ Why it looks like this (full reasoning in [docs/design.md](docs/design.md)):
 | 7 | Primary keys | `GENERATED ALWAYS AS IDENTITY` everywhere, shared PK for 1:1 tables |
 | 8 | Foreign keys | `ON DELETE CASCADE / RESTRICT / SET NULL` chosen per relation, composite FK |
 | 9 | Design and normalisation | 3NF schema, ER diagram, [design notes](docs/design.md) |
-| 11 | `INSERT / UPDATE / DELETE`, CSV | every app action; places imported with `\copy` from [`locations.csv`](db/seed/locations.csv) |
-| 13 | Aggregates | 12 reports: `COUNT / SUM / AVG`, `FILTER`, `GROUP BY`, `HAVING`, `STRING_AGG` ([`app/reports.py`](app/reports.py)) |
+| 11 | `INSERT / UPDATE / DELETE`, CSV | every app action inserts or updates; `DELETE` when the admin rejects an application (its cars go by `ON DELETE CASCADE`) and when a driver removes a car that never drove; bulk `UPDATE` closes forgotten rides; places imported with `\copy` from [`locations.csv`](db/seed/locations.csv) |
+| 13 | Aggregates | 14 reports: `COUNT / SUM / AVG`, `FILTER`, `GROUP BY`, `HAVING`, `STRING_AGG` ([`app/reports.py`](app/reports.py)) |
 | 14 | Joins | `INNER`, `LEFT`, `FULL OUTER`, `users` joined twice in one query (passenger and who changed the status), anti-join |
-| 15 | Advanced queries | recursive CTE for trips with a change, window functions (`RANK`, `LAG`, running totals, share of total), subqueries, `EXPLAIN ANALYZE` |
-| 16 | Transactions, ACID | booking, cancellation, completion and driver sign-up are single transactions; row locks against double booking; savepoints ([docs](docs/transactions.md)) |
+| 15 | Advanced queries | recursive CTE for trips with a change, window functions (`RANK`, `LAG`, running totals, share of total), subqueries, `INTERSECT` / `EXCEPT` / `UNION ALL`, a pivot with `FILTER`, custom sort with `ORDER BY CASE`, `EXPLAIN ANALYZE` |
+| 16 | Transactions, ACID | booking, cancellation, completion and driver sign-up are single transactions; row locks against double booking; savepoints, also in the app when a car with trips is retired instead of deleted ([docs](docs/transactions.md)) |
 | 17 | Import/export, backup | CSV export via `COPY ... TO STDOUT`, `pg_dump` with rotation, verified restore ([docs](docs/backup.md)) |
 | extra | Users and permissions | three roles with table- and column-level grants |
 | extra | Security | SQL injection lab and defence ([docs](docs/sql-injection.md)) |
 
 ## Business rules the database enforces
 
-[`scripts/verify_rules.sql`](scripts/verify_rules.sql) tries to break each rule; all 16 attempts fail:
+[`scripts/verify_rules.sql`](scripts/verify_rules.sql) tries to break each rule; all 17 attempts fail:
 
 | # | Attempt | Stopped by |
 |---|---|---|
@@ -130,12 +132,13 @@ Why it looks like this (full reasoning in [docs/design.md](docs/design.md)):
 | 8 | Reopen a cancelled booking | trigger: final statuses are final |
 | 9 | Non-AUCA e-mail | `CHECK (email ~ '@auca\.kg$')` |
 | 10 | App reads password hashes | no privilege on `user_credentials` |
-| 11 | App deletes a booking | no `DELETE` privilege anywhere |
+| 11 | App deletes a booking | no `DELETE` privilege on bookings |
 | 12 | App makes a user admin | column-level `UPDATE` grants |
 | 13 | App forges booking history | history written only by a `SECURITY DEFINER` trigger |
 | 14 | App drops a table | not the owner |
 | 15 | Complete a trip before it departs | trigger `rides_guard` |
 | 16 | Cancel a trip that already left | trigger `rides_guard` |
+| 17 | App deletes a verified driver | trigger `drivers_guard_delete`: only unanswered applications can go |
 
 ```bash
 psql -X -d rideshare -f scripts/verify_rules.sql
@@ -146,7 +149,7 @@ psql -X -d rideshare -f scripts/verify_rules.sql
 | Role | Used by | Can |
 |---|---|---|
 | owner | setup, migrations, backups | everything |
-| `rideshare_app` | the web app | `SELECT`, `INSERT`, `UPDATE` of listed columns; no `DELETE`, no DDL, no password hashes, cannot write history |
+| `rideshare_app` | the web app | `SELECT`, `INSERT`, `UPDATE` of listed columns, `DELETE` only on driver applications and cars; never on trips, bookings, payments or history; no DDL, no password hashes, cannot write history |
 | `rideshare_analyst` | reporting | read-only, no password hashes |
 
 The app never builds SQL from user text: every value is a bound parameter, and the only dynamic part (sort order) is picked from a fixed list. The lab at `/security-lab` runs the same search written three ways against real attacks:

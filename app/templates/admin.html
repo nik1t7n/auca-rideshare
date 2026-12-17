@@ -8,8 +8,15 @@
     <td>{{ d.full_name }}<br><small class="muted">{{ d.email }} · {{ d.affiliation }}</small></td>
     <td>{{ d.license_number }}<br><small class="muted">valid until {{ d.license_expires }}</small></td>
     <td>{{ d.cars or '–' }}</td>
-    <td><form method="post" action="/admin/drivers/{{ d.user_id }}/verify"><button class="btn small">Verify</button></form></td>
+    <td><div style="display:flex;gap:6px"><form method="post" action="/admin/drivers/{{ d.user_id }}/verify"><button class="btn small">Verify</button></form>
+        <form method="post" action="/admin/drivers/{{ d.user_id }}/reject"><button class="btn small ghost">Reject</button></form></div></td>
   </tr>
   {% else %}<tr><td colspan="4" class="empty">No pending applications.</td></tr>{% endfor %}
 </table>
+
+<h2>Rides drivers forgot to close</h2>
+<form class="card form" method="post" action="/admin/rides/close-finished">
+  <p>{{ stale }} scheduled rides arrived more than a day ago.</p>
+  <button class="btn ghost" {% if not stale %}disabled{% endif %}>Mark them completed</button>
+</form>
 {% endblock %}

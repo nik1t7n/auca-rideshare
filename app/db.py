@@ -69,6 +69,7 @@ FRIENDLY = {
     "users_phone_format": "Phone must look like +996700123456.",
     "users_full_name_len": "Full name must be 3 to 80 characters.",
     "password_min_length": None,
+    "drivers_verified_kept": "A verified driver cannot be removed.",
     "drivers_license_key": "This licence number is already registered.",
     "drivers_license_format": "Licence number: 6-15 capital letters and digits.",
     "vehicles_plate_key": "This plate is already registered.",

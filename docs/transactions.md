@@ -54,15 +54,17 @@ Both prevent the overbooking. `SERIALIZABLE` would abort B with a serialization 
 
 **1. Atomic completion.** The driver marks a departed ride completed; inside the same transaction its two bookings become `completed` too. After `ROLLBACK` both the ride and the bookings are back to `confirmed`.
 
-**2. A failed step undoes the earlier ones.** Step 1 inserts booking 1522. Step 2 asks for 4 seats on a full ride and fails with `Not enough free seats: 0 left`. `COMMIT` turns into `ROLLBACK`, and the count of booking 1522 is 0: nothing half-done stays in the database.
+**2. A failed step undoes the earlier ones.** Step 1 inserts booking 1517. Step 2 asks for 4 seats on a full ride and fails with `Not enough free seats: 0 left`. `COMMIT` turns into `ROLLBACK`, and the count of booking 1522 is 0: nothing half-done stays in the database.
 
-**3. Savepoint.** A passenger books a ride, a `SAVEPOINT` is set, a duplicate booking on the same ride fails on `bookings_one_active_per_passenger`, and `ROLLBACK TO SAVEPOINT` removes only that step. The first booking is still there and the transaction can continue.
+**3. Savepoint.** The app uses one too: removing a car first tries `DELETE`; if trips still point at the car, `ON DELETE RESTRICT` refuses, the savepoint undoes only that step, and the same transaction retires the car instead.
+
+In the demo script: A passenger books a ride, a `SAVEPOINT` is set, a duplicate booking on the same ride fails on `bookings_one_active_per_passenger`, and `ROLLBACK TO SAVEPOINT` removes only that step. The first booking is still there and the transaction can continue.
 
 ## ACID in this project
 
 | Property | Where it shows |
 |---|---|
 | Atomicity | ride completion with its bookings; driver sign-up with its car; demo blocks 1 and 2 |
-| Consistency | constraints and triggers reject every state that breaks a rule (16 attempts in [`verify_output.txt`](verify_output.txt)) |
+| Consistency | constraints and triggers reject every state that breaks a rule (17 attempts in [`verify_output.txt`](verify_output.txt)) |
 | Isolation | the last-seat race: B never sees A's uncommitted booking and waits for the lock |
 | Durability | committed data survives restarts; the backup and restore check in [backup.md](backup.md) |

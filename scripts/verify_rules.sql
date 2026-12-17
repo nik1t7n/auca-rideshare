@@ -62,3 +62,5 @@ ROLLBACK;
 BEGIN;
 UPDATE rides SET status = 'cancelled' WHERE ride_id = (SELECT min(ride_id) FROM rides WHERE status = 'scheduled' AND depart_at <= now());
 ROLLBACK;
+\echo '--- 17. app role deletes a verified driver (only unanswered applications may go)'
+BEGIN; SET LOCAL ROLE rideshare_app; DELETE FROM drivers WHERE user_id = 2; ROLLBACK;

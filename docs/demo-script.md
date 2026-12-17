@@ -1,6 +1,8 @@
 # Defence script
 
-Total about 10 minutes: pitch 3 min, slides 3 min, live demo 3 min, then questions.
+The instructor's format: pitch 3 min, project presentation, demo of the working program 3 min, Q&A 4 min.
+
+Bring to the defence: the repository link (in the course sheet) and the Oracle certificate for at least 19 hours of courses, without which the project is not accepted.
 
 ## Before the session
 
@@ -36,6 +38,7 @@ Open three browser windows, each already logged in: `admin@auca.kg`, `abdyrakhma
 | Passenger pays and leaves a review | passenger | amount is taken from the ride, not from the form |
 | "My trips": status history | passenger | written by a trigger, the app cannot forge it |
 | Admin: verify the waiting driver | admin | until then the database refuses their rides |
+| Driver: remove the car that has trips | driver | `DELETE` is refused by `RESTRICT`, a savepoint undoes it, the car is retired instead |
 | Reports page, download one CSV | admin | window functions, `COPY TO STDOUT` |
 | Security lab: `zzz' UNION SELECT ...` on levels 1, 2, 3 | admin | level 1 leaks 41 hashes, level 2 blocks it but still loses prices, level 3 is safe |
 
@@ -58,5 +61,7 @@ Open three browser windows, each already logged in: `admin@auca.kg`, `abdyrakhma
 **What happens if the server dies?** Daily `pg_dump` with 7 copies, restore tested by a script that compares counts, constraints and triggers. For production: WAL archiving and point-in-time recovery.
 
 **Why that index and not separate ones?** Equality columns first, the range column last, partial on `scheduled`: one index scan returns the rows already sorted. Without it the same search on 201 300 rides is 30 times slower.
+
+**Where do you use DELETE?** Only where removing a row is a real action: the admin rejects an unanswered driver application (its cars go by `ON DELETE CASCADE`) and a driver removes a car that never drove. Trips, bookings, payments and history are never deleted, only cancelled, and the app role has no `DELETE` on them.
 
 **Why no ORM?** The course is about SQL: every statement is visible and parameterised in `app/queries.py` and `app/reports.py`.

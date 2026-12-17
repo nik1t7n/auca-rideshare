@@ -3,13 +3,13 @@ psql:scripts/verify_rules.sql:8: ERROR:  Not enough free seats: 1 left
 CONTEXT:  PL/pgSQL function bookings_guard() line 41 at RAISE
 --- 2. driver publishes a second ride that overlaps the first
 psql:scripts/verify_rules.sql:14: ERROR:  conflicting key value violates exclusion constraint "rides_no_driver_overlap"
-DETAIL:  Key (driver_id, tstzrange(depart_at, arrive_at))=(5, ["2026-12-08 17:10:00+06","2026-12-08 18:05:00+06")) conflicts with existing key (driver_id, tstzrange(depart_at, arrive_at))=(5, ["2026-12-08 17:00:00+06","2026-12-08 17:55:00+06")).
+DETAIL:  Key (driver_id, tstzrange(depart_at, arrive_at))=(3, ["2026-12-17 10:10:00+06","2026-12-17 10:45:00+06")) conflicts with existing key (driver_id, tstzrange(depart_at, arrive_at))=(3, ["2026-12-17 10:00:00+06","2026-12-17 10:35:00+06")).
 --- 3. driver books own ride
 psql:scripts/verify_rules.sql:18: ERROR:  Drivers cannot book their own ride
 CONTEXT:  PL/pgSQL function bookings_guard() line 22 at RAISE
 --- 4. same passenger books the same ride twice
 psql:scripts/verify_rules.sql:22: ERROR:  duplicate key value violates unique constraint "bookings_one_active_per_passenger"
-DETAIL:  Key (ride_id, passenger_id)=(724, 33) already exists.
+DETAIL:  Key (ride_id, passenger_id)=(722, 23) already exists.
 --- 5. unverified driver (user 14) publishes a ride
 psql:scripts/verify_rules.sql:28: ERROR:  Driver 14 is not verified yet
 CONTEXT:  PL/pgSQL function rides_guard() line 11 at RAISE
@@ -24,7 +24,7 @@ psql:scripts/verify_rules.sql:41: ERROR:  Booking 3 is already cancelled
 CONTEXT:  PL/pgSQL function bookings_guard() line 10 at RAISE
 --- 9. non-AUCA e-mail
 psql:scripts/verify_rules.sql:45: ERROR:  new row for relation "users" violates check constraint "users_email_auca"
-DETAIL:  Failing row contains (43, someone@gmail.com, Some One, null, student, member, 2026-12-08 10:43:17.458795+06).
+DETAIL:  Failing row contains (42, someone@gmail.com, Some One, null, student, member, 2026-12-17 08:33:42.598394+06).
 CONTEXT:  SQL statement "INSERT INTO users (email, full_name, phone, affiliation)
     VALUES (lower(btrim(p_email)), btrim(p_full_name), nullif(btrim(p_phone), ''), p_affiliation)
     RETURNING user_id"
@@ -40,8 +40,11 @@ psql:scripts/verify_rules.sql:54: ERROR:  permission denied for table booking_st
 --- 14. app role drops a table
 psql:scripts/verify_rules.sql:56: ERROR:  must be owner of table bookings
 --- 15. driver marks a ride completed before it departs
-psql:scripts/verify_rules.sql:59: ERROR:  Ride 724 has not departed yet
+psql:scripts/verify_rules.sql:59: ERROR:  Ride 722 has not departed yet
 CONTEXT:  PL/pgSQL function rides_guard() line 31 at RAISE
 --- 16. driver cancels a ride that has already left
 psql:scripts/verify_rules.sql:63: ERROR:  Ride 721 has already departed; mark it completed instead
 CONTEXT:  PL/pgSQL function rides_guard() line 35 at RAISE
+--- 17. app role deletes a verified driver (only unanswered applications may go)
+psql:scripts/verify_rules.sql:66: ERROR:  Driver 2 is verified and cannot be deleted
+CONTEXT:  PL/pgSQL function drivers_guard_delete() line 4 at RAISE

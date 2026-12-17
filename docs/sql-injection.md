@@ -52,7 +52,7 @@ Real results ([`injection_output.txt`](injection_output.txt)):
 
 | Attack | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
-| Normal search `Asan` | 5 rides | 5 rides | 5 rides |
+| Normal search `Asan` | 6 rides | 6 rides | 6 rides |
 | Bypass the filter `zzz' OR 1=1 --` | all 900 rides | all 900 rides | 0 rows |
 | Steal password hashes with `UNION SELECT ... FROM user_credentials` | **41 e-mails with bcrypt hashes** | blocked: permission denied for `user_credentials` | 0 rows |
 | Stacked query `'; DROP TABLE payments CASCADE; --` | **table dropped** | blocked: must be owner of `payments` | 0 rows |
@@ -82,7 +82,7 @@ Level 2 still loses every price to the stacked `UPDATE`:
    SORTS = {"time": sql.SQL("depart_at"), "price": sql.SQL("price_som, depart_at"), ...}
    order = SORTS.get(sort, SORTS["time"])
    ```
-3. **Least privilege.** The app connects as `rideshare_app` ([`db/03_roles.sql`](../db/03_roles.sql)): no `DELETE`, no DDL, `UPDATE` only on the columns the app really changes (for example `rides.status`, `rides.price_som`, but not `users.role`), and a 5 s `statement_timeout`.
+3. **Least privilege.** The app connects as `rideshare_app` ([`db/03_roles.sql`](../db/03_roles.sql)): `DELETE` only on driver applications and cars (never on trips, bookings, payments or history), no DDL, `UPDATE` only on the columns the app really changes (for example `rides.status`, `rides.price_som`, but not `users.role`), and a 5 s `statement_timeout`.
 4. **Passwords out of reach.** `user_credentials` is not readable by the app role at all. Registration and login go through `SECURITY DEFINER` functions `register_user` and `authenticate`, which return only a user id. Hashes are bcrypt (`crypt(..., gen_salt('bf', 10))`), so even stolen hashes are slow to crack.
 5. **Rules in the database.** `CHECK` constraints and triggers validate e-mails, phones, plates, seats and statuses regardless of which client sends the query.
 6. **No raw errors to users.** `friendly_error` in [`app/db.py`](../app/db.py) maps constraint names to readable messages and hides everything else, so error text never leaks table or column names that would help an attacker.

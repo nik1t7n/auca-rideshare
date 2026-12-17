@@ -184,6 +184,40 @@ ORDER BY 1, 2
 """,
     },
     {
+        "key": "week_pattern",
+        "title": "Rides by time of day and weekday",
+        "skills": "pivot with FILTER, CASE buckets, custom sort order",
+        "sql": """
+SELECT slot,
+       count(*) FILTER (WHERE dow = 1) AS mon, count(*) FILTER (WHERE dow = 2) AS tue,
+       count(*) FILTER (WHERE dow = 3) AS wed, count(*) FILTER (WHERE dow = 4) AS thu,
+       count(*) FILTER (WHERE dow = 5) AS fri, count(*) FILTER (WHERE dow = 6) AS sat,
+       count(*) FILTER (WHERE dow = 7) AS sun, count(*) AS total
+FROM (SELECT extract(isodow FROM depart_at)::int AS dow,
+             CASE WHEN extract(hour FROM depart_at) < 9  THEN 'morning'
+                  WHEN extract(hour FROM depart_at) < 16 THEN 'midday'
+                  ELSE 'evening' END AS slot
+      FROM rides WHERE status <> 'cancelled') r
+GROUP BY slot
+ORDER BY CASE slot WHEN 'morning' THEN 1 WHEN 'midday' THEN 2 ELSE 3 END
+""",
+    },
+    {
+        "key": "drivers_and_riders",
+        "title": "Who drives, who rides, who does both",
+        "skills": "INTERSECT, EXCEPT, UNION ALL",
+        "sql": """
+SELECT 'drives and rides' AS people_who, count(*) AS people
+FROM (SELECT driver_id FROM rides INTERSECT SELECT passenger_id FROM bookings) x
+UNION ALL
+SELECT 'only drive', count(*)
+FROM (SELECT driver_id FROM rides EXCEPT SELECT passenger_id FROM bookings) x
+UNION ALL
+SELECT 'only ride', count(*)
+FROM (SELECT passenger_id FROM bookings EXCEPT SELECT driver_id FROM rides) x
+""",
+    },
+    {
         "key": "payment_methods",
         "title": "Payment methods",
         "skills": "GROUP BY with percentage of total",

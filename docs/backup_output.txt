@@ -1,16 +1,17 @@
-backup: backups/rideshare_20261208_104334.dump (128K)
-restored backups/rideshare_20261208_104334.dump into rideshare_restore
+backup: backups/rideshare_20261217_083413.dump (128K)
+NOTICE:  database "rideshare_restore" does not exist, skipping
+restored backups/rideshare_20261217_083413.dump into rideshare_restore
 OK: every table, constraint and trigger matches rideshare
 SET
       t      | count 
 -------------+-------
- bookings    |  1511
+ bookings    |  1510
  constraints |   110
- history     |  2801
- payments    |  1055
- reviews     |   708
+ history     |  2798
+ payments    |  1053
+ reviews     |   706
  rides       |   900
- triggers    |     7
+ triggers    |     8
  users       |    41
 (8 rows)
 

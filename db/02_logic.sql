@@ -212,6 +212,23 @@ CREATE TRIGGER reviews_completed_only
 BEFORE INSERT ON reviews
 FOR EACH ROW EXECUTE FUNCTION completed_booking_only('review');
 
+-- ================================================================ drivers
+-- Only an application nobody has answered yet may be deleted (the admin rejects it).
+-- A verified driver stays forever: other people's trips and reviews point at them.
+CREATE FUNCTION drivers_guard_delete() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.verified_at IS NOT NULL THEN
+        RAISE EXCEPTION 'Driver % is verified and cannot be deleted', OLD.user_id
+            USING ERRCODE = 'check_violation', CONSTRAINT = 'drivers_verified_kept';
+    END IF;
+    RETURN OLD;
+END $$;
+
+CREATE TRIGGER drivers_guard_delete
+BEFORE DELETE ON drivers
+FOR EACH ROW EXECUTE FUNCTION drivers_guard_delete();
+
 -- ================================================================ views
 -- Seats left on each ride. Computed per ride with LATERAL, so a filter on rides
 -- (search by place and day) is applied first and only matching rides are counted.

@@ -69,6 +69,10 @@ JOIN LATERAL (
     WHERE v.driver = d
 ) AS c ON true;
 
+-- the waiting applicant sent a car with the application, as the app's form requires
+INSERT INTO vehicles (driver_id, plate, make, model, color, seats)
+VALUES (14, '01KG514KRM', 'Toyota', 'Corolla', 'grey', 4);
+
 -- ---------------------------------------------------------------- rides: 60 days back, 14 ahead
 -- One trip per driver per day, so the no-overlap exclusion constraint holds by construction:
 -- morning (home -> campus), evening (campus -> home or city) or late morning (campus -> city).

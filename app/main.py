@@ -291,11 +291,32 @@ def publish_ride(request: Request, vehicle_id: int = Form(...), origin: int = Fo
         return back("/drive")
 
 
+@app.post("/drive/vehicle/{vehicle_id}/remove")
+def remove_vehicle(request: Request, vehicle_id: int):
+    user = require_user(request)
+    params = {"vehicle_id": vehicle_id, "user_id": user["user_id"]}
+    with tx(user["user_id"]) as conn:
+        try:
+            # Savepoint: if the foreign key refuses the DELETE, only this step is undone
+            # and the same transaction goes on to retire the car instead.
+            with conn.transaction():
+                deleted = conn.execute(Q.DELETE_VEHICLE, params).fetchone()
+            message = ("Car removed.", "ok") if deleted else ("Car not found.", "error")
+        except (psycopg.errors.RestrictViolation, psycopg.errors.ForeignKeyViolation):
+            # ON DELETE RESTRICT reports RestrictViolation; NO ACTION would report ForeignKeyViolation.
+            retired = conn.execute(Q.RETIRE_VEHICLE, params).fetchone()
+            message = (("This car has past trips, so it stays in the history and is hidden from your list.", "ok")
+                       if retired else ("This car has upcoming rides. Cancel them first.", "error"))
+    flash(request, *message)
+    return back("/drive")
+
+
 # ------------------------------------------------------------------ admin
 @app.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request):
     user = require_admin(request)
-    return render(request, "admin.html", user=user, pending=all_rows(Q.PENDING_DRIVERS))
+    return render(request, "admin.html", user=user, pending=all_rows(Q.PENDING_DRIVERS),
+                  stale=one_row(Q.STALE_RIDES)["n"])
 
 
 @app.post("/admin/drivers/{driver_id}/verify")
@@ -304,6 +325,27 @@ def verify_driver(request: Request, driver_id: int):
     with tx(user["user_id"]) as conn:
         row = conn.execute(Q.VERIFY_DRIVER, {"driver_id": driver_id, "admin_id": user["user_id"]}).fetchone()
     flash(request, "Driver verified." if row else "Already verified.", "ok" if row else "error")
+    return back("/admin")
+
+
+@app.post("/admin/drivers/{driver_id}/reject")
+def reject_driver(request: Request, driver_id: int):
+    user = require_admin(request)
+    try:
+        with tx(user["user_id"]) as conn:
+            row = conn.execute(Q.REJECT_DRIVER, {"driver_id": driver_id}).fetchone()
+        flash(request, "Application rejected and removed." if row else "Application not found.", "ok" if row else "error")
+    except psycopg.Error as exc:
+        flash(request, friendly_error(exc), "error")
+    return back("/admin")
+
+
+@app.post("/admin/rides/close-finished")
+def close_finished_rides(request: Request):
+    user = require_admin(request)
+    with tx(user["user_id"]) as conn:
+        closed = conn.execute(Q.CLOSE_FINISHED_RIDES).fetchall()
+    flash(request, f"Closed {len(closed)} finished rides." if closed else "No rides to close.")
     return back("/admin")
 
 

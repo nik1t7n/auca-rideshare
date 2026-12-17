@@ -1,6 +1,6 @@
 # AUCA RideShare: Campus Carpooling and Seat Reservations
 
-**Databases (COM-424.1) final project · Nikita Nosov · ID 11040**
+**Databases (COM-424.1) final project · Nosov Nikita · ID 11040**
 
 AUCA students and staff share car rides to and from campus. Drivers publish trips with free seats, passengers find a trip, book a seat and pay the driver, and everyone rates the ride afterwards. The database itself makes sure a car is never overbooked, a driver is never on two trips at once, and no booking history is ever lost.
 
